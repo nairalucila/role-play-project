@@ -9,6 +9,14 @@ export const characterInputSchema = z.object({
 });
 export type CharacterInput = z.infer<typeof characterInputSchema>;
 
+// Filtros de GET /characters/search. Todos opcionales; cada uno busca texto parcial, sin distinguir mayúsculas.
+export const characterSearchSchema = z.object({
+  name: z.string().trim().max(80).optional(),
+  description: z.string().trim().max(200).optional(), // se busca en la personalidad
+  // creatorId: futuro (requiere guardar quién creó cada personaje)
+});
+export type CharacterSearch = z.infer<typeof characterSearchSchema>;
+
 // Personaje que interpreta el usuario dentro de una conversación (ej: "Chica tímida y misteriosa").
 export const personaSchema = z.object({
   name: z.string().trim().min(1).max(80),

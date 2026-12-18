@@ -25,6 +25,33 @@ cp .env.example .env   # completar DATABASE_URL, AI_API_KEY y AI_MODEL
 pnpm typecheck
 ```
 
+## Base de datos: qué correr y en qué orden
+
+Todos los comandos se corren desde la raíz del repo y necesitan `DATABASE_URL` en `.env`.
+
+### Primera vez (base vacía)
+
+```bash
+pnpm db:migrate   # 1. crea las tablas aplicando todas las migraciones de apps/api/drizzle/
+pnpm db:seed      # 2. carga el usuario de desarrollo y los personajes de ejemplo
+pnpm dev:api      # 3. levanta la API en http://localhost:3000
+```
+
+### Cuando cambiás `apps/api/src/db/schema.ts`
+
+```bash
+pnpm db:generate  # 1. genera un .sql nuevo en apps/api/drizzle/ comparando el schema con la última migración
+                  # 2. revisá ese .sql antes de seguir (sobre todo si borra o renombra columnas)
+pnpm db:migrate   # 3. aplica en la base las migraciones que todavía no se aplicaron
+pnpm db:seed      # 4. (si hace falta) actualiza los datos de ejemplo con las columnas nuevas
+pnpm test         # 5. confirma que todo sigue andando
+```
+
+- Las migraciones generadas **se suben al repo**: así cada persona (y producción) aplica exactamente los mismos cambios.
+- No edites ni borres una migración que ya se aplicó; si algo quedó mal, generá una nueva que lo corrija.
+- `db:seed` se puede correr las veces que quieras: si los datos ya existen, los actualiza en lugar de duplicarlos.
+- `pnpm db:studio` abre un visor web para mirar las tablas y los datos.
+
 ## Scripts
 
 | Script | Qué hace |

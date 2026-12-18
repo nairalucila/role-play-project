@@ -1,7 +1,7 @@
 import { characterInputSchema } from "@rp/shared";
 import { closeDb, db } from "./client.ts";
 import { characters, users } from "./schema.ts";
-import { devUser, seedCharacters } from "./seed-data.ts";
+import { DEV_USER_ID, devUser, seedCharacters } from "./seed-data.ts";
 
 // Upsert por id: si la fila ya existe se actualiza con los datos de seed-data.ts,
 // así correrlo varias veces no duplica nada.
@@ -14,11 +14,12 @@ async function seed() {
 
     for (const { id, ...input } of seedCharacters) {
       // Los personajes del seed cumplen las mismas reglas que los creados por la API.
-      const data = characterInputSchema.parse(input);
+      // El parse descarta los campos que no son del personaje, así que el creador se suma después.
+      const data = { ...characterInputSchema.parse(input), creatorId: DEV_USER_ID };
       await tx
         .insert(characters)
-        .values({ id, ...data })
-        .onConflictDoUpdate({ target: characters.id, set: data });
+        .values({ id, ...data }) // si el personaje es nuevo, lo inserta con su creador
+        .onConflictDoUpdate({ target: characters.id, set: data }); // si ya existe, lo actualiza, creador incluido
     }
   });
 

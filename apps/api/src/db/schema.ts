@@ -21,6 +21,7 @@ export const characters = pgTable("characters", {
   greeting: text("greeting").notNull(),
   avatarUrl: text("avatar_url"),
   createdAt: createdAt(),
+  creatorId: uuid("creator_id").references(()=> users.id, { onDelete: "set null" }),
 });
 
 export const conversations = pgTable(

@@ -1,6 +1,6 @@
 import { getTableName, type Table } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { devUser, seedCharacters } from "../../src/db/seed-data.ts";
+import { DEV_USER_ID, devUser, seedCharacters } from "../../src/db/seed-data.ts";
 
 // Base de datos falsa: registra cada insert + upsert en vez de ejecutarlo.
 const mocks = vi.hoisted(() => {
@@ -49,7 +49,17 @@ describe("seed", () => {
     expect(mocks.db.transaction).toHaveBeenCalledOnce();
     expect(insertedTables()).toEqual(["users", ...seedCharacters.map(() => "characters")]);
     expect(mocks.inserts[0]?.values).toEqual(devUser);
-    expect(mocks.inserts.slice(1).map((i) => i.values)).toEqual(seedCharacters);
+    expect(mocks.inserts.slice(1).map((i) => i.values)).toEqual(
+      seedCharacters.map((c) => ({ ...c, creatorId: DEV_USER_ID })),
+    );
+  });
+
+  it("el usuario de desarrollo es el creador de los personajes, también al actualizarlos", async () => {
+    await runSeed();
+    for (const insert of mocks.inserts.slice(1)) {
+      expect(insert.values).toHaveProperty("creatorId", DEV_USER_ID); // personaje nuevo
+      expect(insert.conflict.set).toHaveProperty("creatorId", DEV_USER_ID); // personaje que ya existía
+    }
   });
 
   it("hace upsert por id, así correrlo dos veces no duplica filas", async () => {

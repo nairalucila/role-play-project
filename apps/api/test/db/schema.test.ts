@@ -54,9 +54,15 @@ describe("schema", () => {
     );
   });
 
-  it("solo avatar_url y sender_character_id son opcionales", () => {
+  it("characters: si el creador borra su cuenta, el personaje queda (creator_id en null)", () => {
+    expect(foreignKeysOf(characters)).toEqual([
+      { column: "creator_id", references: "users", onDelete: "set null" },
+    ]);
+  });
+
+  it("solo avatar_url, creator_id y sender_character_id son opcionales", () => {
     expect(nullableColumnsOf(users)).toEqual([]);
-    expect(nullableColumnsOf(characters)).toEqual(["avatar_url"]);
+    expect(nullableColumnsOf(characters)).toEqual(["avatar_url", "creator_id"]);
     expect(nullableColumnsOf(conversations)).toEqual([]);
     expect(nullableColumnsOf(messages)).toEqual(["sender_character_id"]);
   });

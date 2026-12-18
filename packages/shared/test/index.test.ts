@@ -1,5 +1,39 @@
 import { describe, expect, it } from "vitest";
-import { MESSAGE_ROLES, characterInputSchema, messageRoleSchema, personaSchema } from "../src/index.ts";
+import {
+  MESSAGE_ROLES,
+  characterInputSchema,
+  characterSearchSchema,
+  messageRoleSchema,
+  personaSchema,
+} from "../src/index.ts";
+
+describe("characterSearchSchema", () => {
+  it("todos los filtros son opcionales", () => {
+    expect(characterSearchSchema.parse({})).toEqual({});
+  });
+
+  it("recorta los espacios de cada filtro", () => {
+    expect(characterSearchSchema.parse({ name: "  leo  ", description: " mago " })).toEqual({
+      name: "leo",
+      description: "mago",
+    });
+  });
+
+  it("descarta parámetros que no son filtros", () => {
+    expect(characterSearchSchema.parse({ name: "leo", q: "otra cosa" })).toEqual({ name: "leo" });
+  });
+
+  it("respeta los largos máximos: 80 para name y 200 para description", () => {
+    expect(characterSearchSchema.safeParse({ name: "a".repeat(80) }).success).toBe(true);
+    expect(characterSearchSchema.safeParse({ name: "a".repeat(81) }).success).toBe(false);
+    expect(characterSearchSchema.safeParse({ description: "a".repeat(200) }).success).toBe(true);
+    expect(characterSearchSchema.safeParse({ description: "a".repeat(201) }).success).toBe(false);
+  });
+
+  it("rechaza un filtro repetido en la URL (llega como array)", () => {
+    expect(characterSearchSchema.safeParse({ name: ["leo", "kai"] }).success).toBe(false);
+  });
+});
 
 const validCharacter = {
   name: "Leo Navarro",
